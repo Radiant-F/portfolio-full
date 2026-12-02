@@ -1,3 +1,8 @@
+import {
+  clearSession,
+  setSession,
+} from "@/features/auth/services/authReducerSlice";
+import type { LoginResponse } from "@/features/auth/auth";
 import { RootState } from "@/redux/store";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type {
@@ -25,6 +30,20 @@ const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryError
 > = async (args, api, extra) => {
   let result = await baseQuery(args, api, extra);
+
+  if (result.error && result.error.status === 401) {
+    const refreshToken = (api.getState() as RootState).auth.refreshToken;
+    const refreshResult = await baseQuery(
+      { url: "/auth/refresh", body: { refreshToken }, method: "POST" },
+      api,
+      extra,
+    );
+    if (refreshResult.data) {
+      api.dispatch(setSession(refreshResult.data as LoginResponse));
+      result = await baseQuery(args, api, extra);
+    } else api.dispatch(clearSession());
+  }
+
   return result;
 };
 
