@@ -1,5 +1,5 @@
 import { apiSlice } from "@/api/apiSlice";
-import { AboutResponse, CreateAbout, UpdateAbout } from "../about";
+import { AboutResponse, CreateAbout, AboutForm } from "../about";
 
 const aboutApiSlice = apiSlice.injectEndpoints({
   overrideExisting: true,
@@ -7,6 +7,18 @@ const aboutApiSlice = apiSlice.injectEndpoints({
     getAbout: build.query<AboutResponse[], null>({
       query: () => "/about",
       providesTags: ["About"],
+      transformResponse: (response: AboutResponse[]) => {
+        const sorted = response
+          .map((item, index) => ({ item, index }))
+          .sort(
+            (a, b) => a.item.sortOrder - b.item.sortOrder || a.index - b.index,
+          )
+          .map(({ item }, index) => ({
+            ...item,
+            sortOrder: index + 1,
+          }));
+        return sorted;
+      },
     }),
     createAbout: build.mutation<AboutResponse, CreateAbout>({
       query: (body) => ({
@@ -16,7 +28,7 @@ const aboutApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["About"],
     }),
-    updateAbout: build.mutation<AboutResponse, UpdateAbout>({
+    updateAbout: build.mutation<AboutResponse, AboutForm>({
       query: (body) => ({
         url: `/about/${body.id}`,
         method: "PUT",
@@ -31,6 +43,14 @@ const aboutApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["About"],
     }),
+    updateAboutSorting: build.mutation<AboutResponse, AboutForm>({
+      query: (body) => ({
+        url: `/about/${body.id}`,
+        method: "PUT",
+        body: { sortOrder: body.sortOrder },
+      }),
+      invalidatesTags: ["About"],
+    }),
   }),
 });
 
@@ -39,4 +59,5 @@ export const {
   useCreateAboutMutation,
   useUpdateAboutMutation,
   useDeleteAboutMutation,
+  useUpdateAboutSortingMutation,
 } = aboutApiSlice;
