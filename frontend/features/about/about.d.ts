@@ -19,7 +19,7 @@ export type CreateAbout = {
   sortOrder?: number;
 };
 
-export type UpdateAbout = {
+export type AboutForm = {
   id?: string;
   title?: string;
   content?: string;
