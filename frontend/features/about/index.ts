@@ -12,6 +12,7 @@ export {
   useCreateAboutMutation,
   useUpdateAboutMutation,
   useDeleteAboutMutation,
+  useUpdateAboutSortingMutation,
 } from "./services/aboutApiSlice";
 
 // Reducer
