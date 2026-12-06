@@ -13,12 +13,10 @@ export type LoginRequest = {
 };
 
 export type AuthState = {
-  username: string;
-  passphrase: string;
-  sessionStatus: "checking" | "authenticated" | "unauthenticated";
-  credentials: {
-    accessToken: string | null;
-    refreshToken: string | null;
-    user: { id: string; username: string } | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+  user: {
+    id: string | null;
+    username: string | null;
   };
 };
