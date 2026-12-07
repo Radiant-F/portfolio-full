@@ -17,11 +17,8 @@ export {
 // Reducer
 export {
   default as authReducer,
-  clearCredentials,
-  setUsername,
-  setPassphrase,
-  setCredentials,
-  setSessionStatus,
+  clearSession,
+  setSession,
 } from "./services/authReducerSlice";
 
 // Components
