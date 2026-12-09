@@ -1,13 +1,8 @@
 import { apiSlice } from "@/api/apiSlice";
 import { LoginRequest, LoginResponse } from "../auth";
-import { clearCredentials, setCredentials } from "./authReducerSlice";
 import { router } from "expo-router";
-import {
-  buildRefreshRequest,
-  clearStoredSession,
-  persistSession,
-  toAuthCredentials,
-} from "./session";
+import { setSession } from "./authReducerSlice";
+import { storage } from "@/api/storage";
 
 const authReducerSlice = apiSlice.injectEndpoints({
   overrideExisting: true,
@@ -21,7 +16,9 @@ const authReducerSlice = apiSlice.injectEndpoints({
       onQueryStarted: async (_args, api) => {
         try {
           const { data } = await api.queryFulfilled;
-          alert(`${JSON.stringify(data)}`)
+          storage.set("user.session", JSON.stringify(data));
+          api.dispatch(setSession(data));
+          router.navigate("/(admin)");
         } catch (error) {}
       },
     }),
@@ -36,17 +33,13 @@ const authReducerSlice = apiSlice.injectEndpoints({
       },
     }),
     refreshToken: build.mutation<LoginResponse, null>({
-      query: () => buildRefreshRequest(),
+      query: () => "/auth/refresh",
       onQueryStarted: async (_args, api) => {
         try {
           const { data } = await api.queryFulfilled;
-
-          persistSession(data);
-          api.dispatch(setCredentials(toAuthCredentials(data)));
-        } catch (error) {
-          clearStoredSession();
-          api.dispatch(clearCredentials());
-        }
+          storage.set("user.session", JSON.stringify(data));
+          api.dispatch(setSession(data));
+        } catch (error) {}
       },
     }),
     me: build.query<{ id: string; username: string }, null>({
